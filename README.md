@@ -1,4 +1,10 @@
+<!-- start elevator-pitch -->
 # bk-skills
+
+Portable Agent Skills, a shared workspace-config loader, and one checksum-verified bundle. Read
+the [skill docs](https://github.com/brucekomike/bk-skills#documentation) for install, configuration,
+and each skill's safety rules.
+<!-- end elevator-pitch -->
 
 Builds and ships **one bundle containing every agent skill**, plus the shared
 config loader that those skills depend on.
@@ -17,6 +23,20 @@ code. `manifest.tsv` decides what gets bundled.
 ```bash
 bash scripts/install-bundle.sh dist/bk-skills-latest.tar.gz   # from a checkout
 ```
+
+## Documentation
+
+The Furo/Sphinx documentation lives in `docs/` and covers installation, shared workspace config,
+and the behavior and safety boundaries of each skill. Build it locally with:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r docs/requirements.txt
+make -C docs html SPHINXOPTS="-W --keep-going"
+```
+
+Open `docs/build/html/index.html` after a successful build.
 
 or grab the newest published bundle:
 
@@ -93,6 +113,9 @@ skill repo surfaces in CI rather than at someone's install.
 | deck-skill | [brucekomike/deck-skill](https://github.com/brucekomike/deck-skill) | bundled |
 | mw-skills | [brucekomike/mw-skills](https://github.com/brucekomike/mw-skills) | bundled |
 | mission-kickoff-skill | [brucekomike/mission-kickoff-skill](https://github.com/brucekomike/mission-kickoff-skill) | bundled |
+| push-skill | brucekomike/push-skill | **pending** — built locally, repo not yet published |
+| repo-sanitize-skill | brucekomike/repo-sanitize-skill | **pending** — built locally, repo not yet published |
+| workspace-clean-skill | brucekomike/workspace-clean-skill | **pending** — built locally, repo not yet published |
 | collective-skill | [brucekomike/collective-skill](https://github.com/brucekomike/collective-skill) | **excluded from v1** — not fully tested |
 
 `collective-skill` stays installable from its own repo; it is simply not in the
@@ -105,6 +128,8 @@ manifest.tsv                     who gets bundled, and from what ref
 skill-config/loader.sh           the shared helper (canonical copy)
 scripts/build-bundle.sh          clones + assembles + checksums  (local == CI)
 scripts/install-bundle.sh        unpack, place, link, verify
+docs/                             Furo/Sphinx guide and skill reference
+.github/workflows/docs.yml       strict docs build on relevant pushes and PRs
 .github/workflows/bundle.yml     build on push/PR/nightly, re-upload on push to main
 ```
 
