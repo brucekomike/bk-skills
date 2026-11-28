@@ -113,9 +113,9 @@ skill repo surfaces in CI rather than at someone's install.
 | deck-skill | [brucekomike/deck-skill](https://github.com/brucekomike/deck-skill) | bundled |
 | mw-skills | [brucekomike/mw-skills](https://github.com/brucekomike/mw-skills) | bundled |
 | mission-kickoff-skill | [brucekomike/mission-kickoff-skill](https://github.com/brucekomike/mission-kickoff-skill) | bundled |
-| push-skill | brucekomike/push-skill | **pending** — built locally, repo not yet published |
-| repo-sanitize-skill | brucekomike/repo-sanitize-skill | **pending** — built locally, repo not yet published |
-| workspace-clean-skill | brucekomike/workspace-clean-skill | **pending** — built locally, repo not yet published |
+| push-skill | [brucekomike/push-skill](https://github.com/brucekomike/push-skill) | bundled |
+| repo-sanitize-skill | [brucekomike/repo-sanitize-skill](https://github.com/brucekomike/repo-sanitize-skill) | bundled |
+| workspace-clean-skill | [brucekomike/workspace-clean-skill](https://github.com/brucekomike/workspace-clean-skill) | bundled |
 | collective-skill | [brucekomike/collective-skill](https://github.com/brucekomike/collective-skill) | **excluded from v1** — not fully tested |
 
 `collective-skill` stays installable from its own repo; it is simply not in the

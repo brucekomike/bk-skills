@@ -25,8 +25,8 @@ The `merge.sh` helper refuses dirty base worktrees, branches whose worker worktr
 uncommitted changes, detached HEAD and conflicts. Conflicts are aborted, not resolved silently.
 It uses a non-fast-forward merge, never pushes, deletes branches or rewrites history.
 
-**This feature is in the local mission-kickoff source commit, not necessarily in the published
-rolling bundle yet.** Check bundle metadata before relying on it in an installed copy.
+The rolling bundle records the exact mission-kickoff source commit in `bundle-metadata.txt`; check
+it when verifying which revision is installed.
 
 ## separate from push
 

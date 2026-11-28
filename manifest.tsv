@@ -11,14 +11,10 @@
 deck-skill		https://github.com/brucekomike/deck-skill.git		main
 mw-skills			https://github.com/brucekomike/mw-skills.git		main
 mission-kickoff-skill	https://github.com/brucekomike/mission-kickoff-skill.git	main
+push-skill	https://github.com/brucekomike/push-skill.git	main
+repo-sanitize-skill	https://github.com/brucekomike/repo-sanitize-skill.git	main
+workspace-clean-skill	https://github.com/brucekomike/workspace-clean-skill.git	main
 
 # Excluded from v1 — not fully tested yet, so it is not shipped in the bundle.
 # Re-add when the Nextcloud Collectives surface has been exercised end to end.
 # collective-skill	https://github.com/brucekomike/collective-skill.git	master
-
-# Built, tested and committed locally but NOT yet published. Enabling these before the
-# GitHub repos exist would break every bundle build (CI clones each URL). Publish each
-# repo, then uncomment its line.
-# push-skill	https://github.com/brucekomike/push-skill.git	main
-# repo-sanitize-skill	https://github.com/brucekomike/repo-sanitize-skill.git	main
-# workspace-clean-skill	https://github.com/brucekomike/workspace-clean-skill.git	main

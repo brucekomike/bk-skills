@@ -31,4 +31,4 @@ new commit IDs; old clones, forks, caches and PR refs may still contain the data
 coordinate any force-push separately and delete both the replace file and backup after verifying
 the purge. A history purge does not revoke a credential.
 
-The skill is locally developed and is **not yet in the published bundle**.
+The skill is included in the rolling bundle.

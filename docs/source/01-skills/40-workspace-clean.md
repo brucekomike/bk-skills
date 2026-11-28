@@ -25,4 +25,4 @@ Each operation is separately approved. This one-shot skill always asks, even if 
 rewrites history. A rejected or credentialed remote is a stop, never a reason to retry with another
 destination.
 
-The skill is locally developed and is **not yet in the published bundle**.
+The skill is included in the rolling bundle.

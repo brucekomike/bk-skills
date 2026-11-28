@@ -26,5 +26,5 @@ In `ask` mode, the agent summarizes the feature and waits for the user's yes bef
 The script still refuses detached HEAD, missing remotes and credentialed remote URLs. It never
 force-pushes.
 
-This skill is locally developed and is **not yet in the published bundle**. Its setting is
-independent of mission-kickoff's `MK_MERGE`; see [workspace config](../00-guide/20-workspace-config.md).
+Its setting is independent of mission-kickoff's `MK_MERGE`; see
+[workspace config](../00-guide/20-workspace-config.md).
