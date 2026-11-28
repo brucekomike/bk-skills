@@ -1,9 +1,9 @@
 # install and update
 
-bk-skills publishes one rolling release named `latest`. CI builds the bundle from the active
-`manifest.tsv`, records each skill's resolved commit, checksums the artifact and updates the GitHub
-release. The bundle contains skill payloads and the shared loader; individual skill repositories
-remain the source of truth.
+bk-skills publishes one rolling release named `latest`. CI builds external skill sources from the
+active `manifest.tsv`, includes native skills from `.agents/skills/`, records source commits,
+checksums the artifact and updates the GitHub release. The bundle contains skill payloads and the
+shared loader; external skill repositories remain their source of truth.
 
 ## install the latest release
 
