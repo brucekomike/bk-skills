@@ -10,9 +10,9 @@ from the branches in `manifest.tsv`; `config-strap` is maintained in-tree in bk-
 | `repo-sanitize` | scan sensitive data and, with approval, purge it from Git history | bundled | [repo sanitize](30-repo-sanitize.md) |
 | `workspace-clean` | one-shot repo inventory followed by user-approved commit/merge/push actions | bundled | [workspace clean](40-workspace-clean.md) |
 | `config-strap` | safely create per-workspace profiles and share Nextcloud credentials across apps | native; auto-included by builder | [config strap](60-config-strap.md) |
-| `deck` | read and manage Nextcloud Deck boards and cards | bundled | [Deck and wiki skills](50-deck-and-wiki.md) |
-| `wiki-read`, `wiki-search`, `wiki-category`, `wiki-edit`, `wiki-plan` | read, search, browse, edit and follow MediaWiki procedures | bundled | [Deck and wiki skills](50-deck-and-wiki.md) |
-| `collective` | Nextcloud Collectives client | excluded from v1 pending end-to-end testing | — |
+| `deck` | read and manage Nextcloud Deck boards and cards | bundled | [Deck, Collective and wiki skills](50-deck-and-wiki.md) |
+| `collective` | manage Nextcloud Collectives wikis through OCS and WebDAV | bundled | [Deck, Collective and wiki skills](50-deck-and-wiki.md) |
+| `wiki-read`, `wiki-search`, `wiki-category`, `wiki-edit`, `wiki-plan` | read, search, browse, edit and follow MediaWiki procedures | bundled | [Deck, Collective and wiki skills](50-deck-and-wiki.md) |
 
 ```{toctree}
 :hidden:

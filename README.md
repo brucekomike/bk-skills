@@ -131,10 +131,7 @@ skill repo surfaces in CI rather than at someone's install.
 | repo-sanitize-skill | [brucekomike/repo-sanitize-skill](https://github.com/brucekomike/repo-sanitize-skill) | bundled |
 | workspace-clean-skill | [brucekomike/workspace-clean-skill](https://github.com/brucekomike/workspace-clean-skill) | bundled |
 | config-strap | in-tree `.agents/skills/config-strap` | native; auto-included by builder |
-| collective-skill | [brucekomike/collective-skill](https://github.com/brucekomike/collective-skill) | **excluded from v1** — not fully tested |
-
-`collective-skill` stays installable from its own repo; it is simply not in the
-bundle until its Nextcloud Collectives surface has been exercised end to end.
+| collective-skill | [brucekomike/collective-skill](https://github.com/brucekomike/collective-skill) | bundled |
 
 ## Layout
 

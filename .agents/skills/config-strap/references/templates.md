@@ -28,8 +28,8 @@ COLLECTIVE_OSS=("${NC_OSS[@]}")
 COLLECTIVE_SITE=oss
 ```
 
-Collective is currently a locally installed, standalone skill and is not included in the bk-skills
-bundle yet. Do not add it to the bundle until the owner approves after end-to-end testing.
+Collective is included in the bk-skills bundle. A workspace config can be prepared when the skill is
+installed; real API access is a separate test the user must request.
 
 ## Deck app profile
 

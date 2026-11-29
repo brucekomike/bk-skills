@@ -74,9 +74,8 @@ Use the **array copy** form, not scalar assignment like `DECK_OSS=$NC_OSS`; Bash
 reads/writes page files over WebDAV and therefore needs Files access. Separate app passwords reduce
 the impact and scope of revocation; explain this tradeoff and let the user choose.
 
-The current Collective source uses the shared loader and `COLLECTIVE_<SITE>` arrays, but Collective
-is not yet included in the published bundle. Do not install or add it to the bundle as part of this
-skill unless the user asks.
+The Collective source uses the shared loader and `COLLECTIVE_<SITE>` arrays. Collective is included
+in the bk-skills bundle when its manifest source resolves successfully.
 
 ### MediaWiki is a separate service
 
