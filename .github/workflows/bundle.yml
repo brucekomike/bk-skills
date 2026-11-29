@@ -101,7 +101,8 @@ jobs:
           # Also prove the in-bundle install.sh works directly on a clean HOME,
           # including --list and --only for manual/selective installs.
           sand="$(mktemp -d)"
-          HOME="$sand" bash unpack/*/install.sh --list | grep -q 'config-strap'
+          listed="$(HOME="$sand" bash unpack/*/install.sh --list)"
+          grep -q 'config-strap' <<<"$listed"
           HOME="$sand" bash unpack/*/install.sh --only config-strap
           test -f "$sand/.agents/skills/config-strap/SKILL.md"
           test ! -e "$sand/.agents/skills/deck"
