@@ -19,6 +19,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd -P)"
 MANIFEST="$ROOT/manifest.tsv"
 LOADER="$ROOT/skill-config/loader.sh"
+INSTALLER="$ROOT/scripts/install-bundle.sh"
 VERSION="${BK_SKILLS_VERSION:-}"
 OUTDIR="$ROOT/dist"
 keep=0
@@ -33,8 +34,9 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-[ -f "$MANIFEST" ] || { echo "build-bundle: no manifest at $MANIFEST" >&2; exit 1; }
-[ -f "$LOADER" ]   || { echo "build-bundle: missing shared loader $LOADER" >&2; exit 1; }
+[ -f "$MANIFEST" ]  || { echo "build-bundle: no manifest at $MANIFEST" >&2; exit 1; }
+[ -f "$LOADER" ]    || { echo "build-bundle: missing shared loader $LOADER" >&2; exit 1; }
+[ -f "$INSTALLER" ] || { echo "build-bundle: missing bundle installer $INSTALLER" >&2; exit 1; }
 
 if [ -z "$VERSION" ]; then
   # Rolling channel: the bundle is always "latest", rebuilt and re-uploaded on
@@ -150,6 +152,9 @@ fi
 # install.sh only checks for existence, so a truncated file must be catchable.
 cp -p "$LOADER" "$TREE/skill-config/loader.sh"
 ( cd "$TREE" && sha256sum skill-config/loader.sh > skill-config/loader.sha256 )
+# Ship the installer inside the bundle root so users who download and unpack
+# the tarball manually can run `bash bk-skills-latest/install.sh` directly.
+install -m 755 "$INSTALLER" "$TREE/install.sh"
 
 {
   printf 'bundle\tbk-skills-%s\n' "$VERSION"

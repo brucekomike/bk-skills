@@ -21,8 +21,19 @@ repository commit.
 
 ## Install everything at once
 
+From an extracted release tarball (`tar -xzf bk-skills-latest.tar.gz`):
+
 ```bash
-bash scripts/install-bundle.sh dist/bk-skills-latest.tar.gz   # from a checkout
+bash bk-skills-latest/install.sh               # installs loader + all bundled skills
+bash bk-skills-latest/install.sh --list        # inspect skills without installing
+bash bk-skills-latest/install.sh --only deck   # install only selected skill(s) + loader
+```
+
+Or from a `bk-skills` checkout:
+
+```bash
+bash scripts/install-bundle.sh --latest                         # download, verify, install
+bash scripts/install-bundle.sh dist/bk-skills-latest.tar.gz     # install a local build
 ```
 
 ## Documentation
@@ -39,11 +50,13 @@ make -C docs html SPHINXOPTS="-W --keep-going"
 
 Open `docs/build/html/index.html` after a successful build.
 
-or grab the newest published bundle:
+Or grab and unpack the newest published bundle manually:
 
 ```bash
-gh release download --repo brucekomike/bk-skills --pattern '*.tar.gz'
-bash scripts/install-bundle.sh ./bk-skills-*.tar.gz
+gh release download --repo brucekomike/bk-skills --pattern '*.tar.gz' --pattern '*.tar.gz.sha256'
+sha256sum -c bk-skills-latest.tar.gz.sha256
+tar -xzf bk-skills-latest.tar.gz
+bash bk-skills-latest/install.sh
 ```
 
 That places skills in `~/.agents/skills/` (canonical), links them into

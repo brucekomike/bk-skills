@@ -1,58 +1,82 @@
 #!/usr/bin/env bash
-# install-bundle.sh — install every skill from a bk-skills bundle at once.
+# install-bundle.sh (also shipped as install.sh inside each bundle archive)
 #
-#   bash install-bundle.sh [path/to/bk-skills-vX.Y.Z.tar.gz]
-#   bash install-bundle.sh --latest            # fetch the newest release
+# Usage:
+#   bash install.sh                                   # inside an unpacked bundle
+#   bash install-bundle.sh path/to/bk-skills-*.tar.gz # from a bundle tarball
+#   bash install-bundle.sh --latest                   # fetch the newest release
+#
+# Options:
+#   --list              list skills in the bundle without installing
+#   --only A,B          install only the named skill(s) (repeatable)
+#   -h, --help          show this help
 #
 # Installs:
-#   bundle skills/*            -> ~/.agents/skills/<name>          (canonical)
-#   compatibility symlinks     -> ~/.claude/skills/<name>, ~/.qwen/skills/<name>
-#   skill-config/loader.sh     -> ~/.config/skill-config/loader.sh (verified against the shipped sha256)
-#
-# This is the ONE place that downloads: a bundle is a release artifact, so
-# fetching it is the documented purpose. Individual skills never auto-download
-# the loader — their install.sh checks for it and tells you to run this script.
+#   bundle skills/<name>   -> ~/.agents/skills/<name>          (canonical)
+#   compatibility symlinks -> ~/.claude/skills/<name>, ~/.qwen/skills/<name>
+#   skill-config/loader.sh -> ~/.config/skill-config/loader.sh (sha256-verified)
 set -euo pipefail
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 DEST="${BK_SKILLS_HOME:-$HOME/.agents/skills}"
 LINK_ROOTS=("$HOME/.claude/skills" "$HOME/.qwen/skills")
 LOADER_DEST="$HOME/.config/skill-config/loader.sh"
 REPO="brucekomike/bk-skills"
 LATEST=0
+LIST_ONLY=0
 src=""
+declare -a ONLY=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --latest) LATEST=1 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    --list) LIST_ONLY=1 ;;
+    --only)
+      [ $# -ge 2 ] || { echo "install-bundle: --only needs a comma-separated skill list" >&2; exit 2; }
+      IFS=',' read -r -a _parts <<<"$2"
+      for _p in "${_parts[@]}"; do
+        [ -n "$_p" ] && ONLY+=("$_p")
+      done
+      shift
+      ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     -*) echo "install-bundle: unknown option: $1" >&2; exit 2 ;;
-    *) src="$1" ;;
+    *)
+      [ -z "$src" ] || { echo "install-bundle: unexpected extra argument: $1" >&2; exit 2; }
+      src="$1"
+      ;;
   esac
   shift
 done
 
 say() { printf 'install-bundle: %s\n' "$*"; }
 
-# proxy.sh is this machine's per-command proxy prefix (see AGENTS.md); it is
-# optional, so fall back to a direct call when it is not installed.
+# proxy.sh is optional; fall back to a direct call when not installed.
 fetch() { if command -v proxy.sh >/dev/null 2>&1; then proxy.sh "$@"; else "$@"; fi; }
+
+check_sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum -c "$1"
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 -c "$1"
+  else
+    echo "install-bundle: neither sha256sum nor shasum found" >&2
+    return 1
+  fi
+}
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 if [ "$LATEST" = 1 ]; then
+  [ -z "$src" ] || { echo "install-bundle: --latest cannot be combined with a tarball path" >&2; exit 2; }
   command -v gh >/dev/null 2>&1 || {
     echo "install-bundle: --latest needs the gh CLI (and gh auth login). Or fetch the" >&2
     echo "                  asset yourself and pass its path:" >&2
-    echo "                    gh release download --repo $REPO --pattern '*.tar.gz'" >&2
+    echo "                    gh release download --repo $REPO --pattern '*.tar.gz' --pattern '*.tar.gz.sha256'" >&2
     exit 1
   }
   say "downloading the latest release of $REPO"
-  # gh release download handles the auth and the API redirect that a plain curl
-  # of the asset URL does not, and keeps the token out of the process list.
-  # The .sha256 arrives as a SEPARATE asset: it is the only anchor that can say
-  # whether the tarball itself is intact, because a digest carried inside the
-  # tarball proves nothing about the download.
   fetch gh release download --repo "$REPO" --pattern '*.tar.gz' \
                            --pattern '*.tar.gz.sha256' --dir "$TMP" \
     || { echo "install-bundle: could not fetch a release asset from $REPO" >&2; exit 1; }
@@ -60,7 +84,7 @@ if [ "$LATEST" = 1 ]; then
   digest="$(ls "$TMP"/*.tar.gz.sha256 2>/dev/null | head -1)"
   [ -n "$src" ] || { echo "install-bundle: the release carried no tarball" >&2; exit 1; }
   if [ -n "$digest" ]; then
-    ( cd "$TMP" && sha256sum -c "$(basename "$digest")" ) \
+    ( cd "$TMP" && check_sha256 "$(basename "$digest")" ) \
       || { echo "install-bundle: download does not match its published digest — refusing" >&2; exit 1; }
     say "downloaded bundle matches the published digest"
   else
@@ -68,13 +92,27 @@ if [ "$LATEST" = 1 ]; then
   fi
 fi
 
-[ -n "$src" ] || { echo "install-bundle: give a bundle path or --latest" >&2; exit 2; }
-[ -f "$src" ] || { echo "install-bundle: no such file: $src" >&2; exit 1; }
+tree=""
+if [ -n "$src" ]; then
+  [ -f "$src" ] || { echo "install-bundle: no such file: $src" >&2; exit 1; }
+  root="$(basename "$src" .tar.gz)"
+  tar -xzf "$src" -C "$TMP"
+  if [ -d "$TMP/$root" ]; then
+    tree="$TMP/$root"
+  else
+    for candidate in "$TMP"/*/; do
+      [ -d "$candidate/skills" ] && { tree="${candidate%/}"; break; }
+    done
+  fi
+  [ -n "$tree" ] && [ -d "$tree" ] || { echo "install-bundle: unexpected bundle layout (no skills root in archive)" >&2; exit 1; }
+elif [ -d "$SCRIPT_DIR/skills" ] && [ -f "$SCRIPT_DIR/skill-config/loader.sh" ]; then
+  # Running directly from inside an unpacked bundle (install.sh).
+  tree="$SCRIPT_DIR"
+else
+  echo "install-bundle: give a bundle path, --latest, or run install.sh from an unpacked bundle" >&2
+  exit 2
+fi
 
-root="$(basename "$src" .tar.gz)"
-tar -xzf "$src" -C "$TMP"
-tree="$TMP/$root"
-[ -d "$tree" ] || { echo "install-bundle: unexpected bundle layout (no $root/)" >&2; exit 1; }
 [ -d "$tree/skills" ] || { echo "install-bundle: bundle has no skills/ directory" >&2; exit 1; }
 
 echo "=== bundle contents ==="
@@ -83,13 +121,38 @@ if [ -f "$tree/bundle-metadata.txt" ]; then
     "$tree/bundle-metadata.txt"
 fi
 
+declare -a AVAILABLE=()
+for skill in "$tree/skills"/*/; do
+  [ -d "$skill" ] || continue
+  name="$(basename "$skill")"
+  [ -f "$skill/SKILL.md" ] && AVAILABLE+=("$name")
+done
+[ "${#AVAILABLE[@]}" -gt 0 ] || { echo "install-bundle: bundle contains no valid skills" >&2; exit 1; }
+
+if [ "$LIST_ONLY" = 1 ]; then
+  echo
+  echo "=== skills ==="
+  printf '  %s\n' "${AVAILABLE[@]}"
+  exit 0
+fi
+
+declare -a SELECTED=()
+if [ "${#ONLY[@]}" -gt 0 ]; then
+  for want in "${ONLY[@]}"; do
+    [ -f "$tree/skills/$want/SKILL.md" ] || {
+      echo "install-bundle: unknown skill '$want' (available: ${AVAILABLE[*]})" >&2
+      exit 2
+    }
+    SELECTED+=("$want")
+  done
+else
+  SELECTED=("${AVAILABLE[@]}")
+fi
+
 # --- the shared loader, verified before it is placed -------------------------
 if [ -f "$tree/skill-config/loader.sh" ]; then
   if [ -f "$tree/skill-config/loader.sha256" ]; then
-    # The digest records the path as `skill-config/loader.sh`, relative to the
-    # bundle root — so it must be checked FROM the root, not from inside the
-    # directory, or the listed file cannot be found and every install fails.
-    ( cd "$tree" && sha256sum -c skill-config/loader.sha256 ) \
+    ( cd "$tree" && check_sha256 skill-config/loader.sha256 ) \
       || { echo "install-bundle: loader checksum mismatch — refusing to install" >&2; exit 1; }
     say "loader checksum verified"
   else
@@ -116,18 +179,14 @@ fi
 
 # --- skills ------------------------------------------------------------------
 mkdir -p "$DEST"
-for skill in "$tree/skills"/*/; do
-  [ -d "$skill" ] || continue
-  name="$(basename "$skill")"
-  if [ ! -f "$skill/SKILL.md" ]; then
-    echo "install-bundle: $name has no SKILL.md — skipping rather than half-installing" >&2
-    continue
-  fi
-  # rm -rf before copying: a leftover REAL directory at a link path would make
-  # `ln -sfn` nest the new link inside it instead of replacing it.
+for name in "${SELECTED[@]}"; do
+  skill="$tree/skills/$name"
+  # Copy directory contents into an explicit destination directory so GNU and
+  # BSD/macOS `cp -R` produce the exact same ~/.agents/skills/<name>/ layout.
   rm -rf "${DEST:?}/$name"
-  cp -R "$skill" "$DEST/"
-  chmod 755 "$DEST/$name/scripts/"*.sh 2>/dev/null || true
+  mkdir -p "$DEST/$name"
+  cp -R "$skill/." "$DEST/$name/"
+  chmod 755 "$DEST/$name/scripts/"*.sh "$DEST/$name/scripts/"*.py 2>/dev/null || true
   for lr in "${LINK_ROOTS[@]}"; do
     mkdir -p "$lr"
     rm -rf "${lr:?}/$name"
@@ -138,8 +197,7 @@ done
 
 echo
 echo "=== verify ==="
-for skill in "$tree/skills"/*/; do
-  name="$(basename "$skill")"
+for name in "${SELECTED[@]}"; do
   printf '  %-28s canonical:%s claude:%s qwen:%s\n' "$name" \
     "$( [ -f "$DEST/$name/SKILL.md" ] && echo ok || echo MISSING )" \
     "$( [ -f "$HOME/.claude/skills/$name/SKILL.md" ] && echo ok || echo MISSING )" \

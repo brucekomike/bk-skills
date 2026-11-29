@@ -7,20 +7,25 @@ shared loader; external skill repositories remain their source of truth.
 
 ## install the latest release
 
-With `gh` authenticated to GitHub:
+Download and unpack the release manually, then run the bundled `install.sh`:
 
 ```bash
 gh release download --repo brucekomike/bk-skills \
   --pattern '*.tar.gz' --pattern '*.tar.gz.sha256'
 sha256sum -c bk-skills-latest.tar.gz.sha256
-bash scripts/install-bundle.sh ./bk-skills-latest.tar.gz
+tar -xzf bk-skills-latest.tar.gz
+bash bk-skills-latest/install.sh
 ```
 
-Or, from a bk-skills checkout, let the installer download and verify both assets:
+Or, from a `bk-skills` checkout, let `install-bundle.sh` download, verify and install directly:
 
 ```bash
 bash scripts/install-bundle.sh --latest
+bash scripts/install-bundle.sh ./bk-skills-latest.tar.gz
 ```
+
+Both entry points share the same script and support `--list` (list bundle skills without changing
+anything) and `--only name1,name2` (install only specific skills plus the shared loader).
 
 The installer places skills in `~/.agents/skills/`, creates compatibility links in
 `~/.claude/skills/` and `~/.qwen/skills/`, and installs
@@ -36,15 +41,6 @@ find ~/.agents/skills -mindepth 2 -maxdepth 2 -name SKILL.md -print | sort
 ls -l ~/.claude/skills ~/.qwen/skills
 test -f ~/.config/skill-config/loader.sh && echo 'shared loader: ok'
 ```
-
-````{warning}
-On macOS, verify the per-skill layout after running the current installer. A successful download
-and checksum alone do not prove the copy landed correctly. For example:
-
-```bash
-test -f ~/.agents/skills/deck/SKILL.md
-```
-````
 
 ## build the docs locally
 
