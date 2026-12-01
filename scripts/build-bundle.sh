@@ -9,10 +9,9 @@
 # Output: <outdir>/bk-skills-<version>.tar.gz  plus .sha256, and it prints the
 # staged tree layout. Nothing is uploaded here; that is the workflow's job.
 #
-# Each skill is cloned fresh from its public repo. The bundle therefore contains
-# a COPY of every skill's .agents/skills/ payload — which is why the resolved
-# commit of each clone is recorded in bundle-metadata.txt: without it a bundle
-# built from a branch would be unreproducible.
+# External skills are cloned fresh from their public repos. Native bk-skills
+# skills live under .agents/skills/. The bundle contains copies of both; the
+# resolved source commit is recorded in bundle-metadata.txt.
 set -euo pipefail
 
 # The script lives in scripts/, but everything it reads is at the repo root.
@@ -20,6 +19,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd -P)"
 MANIFEST="$ROOT/manifest.tsv"
 LOADER="$ROOT/skill-config/loader.sh"
+INSTALLER="$ROOT/scripts/install-bundle.sh"
 VERSION="${BK_SKILLS_VERSION:-}"
 OUTDIR="$ROOT/dist"
 keep=0
@@ -34,8 +34,9 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-[ -f "$MANIFEST" ] || { echo "build-bundle: no manifest at $MANIFEST" >&2; exit 1; }
-[ -f "$LOADER" ]   || { echo "build-bundle: missing shared loader $LOADER" >&2; exit 1; }
+[ -f "$MANIFEST" ]  || { echo "build-bundle: no manifest at $MANIFEST" >&2; exit 1; }
+[ -f "$LOADER" ]    || { echo "build-bundle: missing shared loader $LOADER" >&2; exit 1; }
+[ -f "$INSTALLER" ] || { echo "build-bundle: missing bundle installer $INSTALLER" >&2; exit 1; }
 
 if [ -z "$VERSION" ]; then
   # Rolling channel: the bundle is always "latest", rebuilt and re-uploaded on
@@ -69,7 +70,8 @@ fetch_one() { # fetch_one <url> <ref> <dest>
   fi
 }
 
-count=0
+source_count=0
+skill_count=0
 : >"$TREE/bundle-metadata.txt"
 while IFS=$'\t' read -r name url ref; do
   case "$name" in ''|\#*) continue ;; esac
@@ -93,11 +95,13 @@ while IFS=$'\t' read -r name url ref; do
   for d in "$src"/*/; do
     [ -d "$d" ] || continue
     n="$(basename "$d")"
+    [ ! -e "$TREE/skills/$n" ] || { echo "build-bundle: duplicate skill id: $n" >&2; exit 1; }
     mkdir -p "$TREE/skills/$n"
     # copy the CONTENTS, not the wrapper dir: the install layout is
     # ~/.agents/skills/<name>/SKILL.md
     cp -R "$d." "$TREE/skills/$n/"
     found=$((found+1))
+    skill_count=$((skill_count+1))
   done
   [ "$found" -gt 0 ] || { echo "build-bundle: $name declares no skill under .agents/skills" >&2; exit 1; }
 
@@ -110,20 +114,53 @@ while IFS=$'\t' read -r name url ref; do
     printf 'skills\t%s\n' "$(find "$src" -mindepth 1 -maxdepth 1 -type d -printf '%f ' )"
     printf '\n'
   } >>"$TREE/bundle-metadata.txt"
-  count=$((count+1))
+  source_count=$((source_count+1))
 done < "$MANIFEST"
 
-[ "$count" -gt 0 ] || { echo "build-bundle: manifest selected nothing" >&2; exit 1; }
+# Native skills are owned by this repository and don't need a second source repo
+# or a manifest URL. Their source commit is this repo's HEAD, recorded per skill.
+LOCAL_SKILLS="$ROOT/.agents/skills"
+if [ -d "$LOCAL_SKILLS" ]; then
+  local_commit="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo not-a-checkout)"
+  local_subject="$(git -C "$ROOT" log -1 --format=%s 2>/dev/null || echo not-a-checkout)"
+  local_ref="$(git -C "$ROOT" symbolic-ref --quiet --short HEAD 2>/dev/null || echo detached)"
+  for d in "$LOCAL_SKILLS"/*/; do
+    [ -d "$d" ] || continue
+    n="$(basename "$d")"
+    [ -f "$d/SKILL.md" ] || { echo "build-bundle: native skill $n has no SKILL.md" >&2; exit 1; }
+    [ ! -e "$TREE/skills/$n" ] || { echo "build-bundle: duplicate skill id: $n" >&2; exit 1; }
+    mkdir -p "$TREE/skills/$n"
+    cp -R "$d." "$TREE/skills/$n/"
+    {
+      printf 'skill\t%s\n' "$n"
+      printf 'url\tin-tree:%s\n' "${d#"$ROOT"/}"
+      printf 'ref\t%s\n' "$local_ref"
+      printf 'commit\t%s\n' "$local_commit"
+      printf 'subject\t%s\n' "$local_subject"
+      printf 'skills\t%s\n' "$n"
+      printf '\n'
+    } >>"$TREE/bundle-metadata.txt"
+    source_count=$((source_count+1))
+    skill_count=$((skill_count+1))
+    say "included native skill $n ($local_ref, ${local_commit:0:8})"
+  done
+fi
+
+[ "$source_count" -gt 0 ] || { echo "build-bundle: no external or native skills selected" >&2; exit 1; }
 
 # The shared helper the skills require. Ship it beside them, plus its checksum:
 # install.sh only checks for existence, so a truncated file must be catchable.
 cp -p "$LOADER" "$TREE/skill-config/loader.sh"
 ( cd "$TREE" && sha256sum skill-config/loader.sh > skill-config/loader.sha256 )
+# Ship the installer inside the bundle root so users who download and unpack
+# the tarball manually can run `bash bk-skills-latest/install.sh` directly.
+install -m 755 "$INSTALLER" "$TREE/install.sh"
 
 {
   printf 'bundle\tbk-skills-%s\n' "$VERSION"
   printf 'built\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  printf 'skills_included\t%s\n' "$count"
+  printf 'sources_included\t%s\n' "$source_count"
+  printf 'skills_included\t%s\n' "$skill_count"
   printf 'build_commit\t%s\n' "$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo not-a-checkout)"
   printf '\n'
 } >>"$TREE/bundle-metadata.txt"
@@ -141,6 +178,6 @@ tar --sort=name --owner=0 --group=0 --numeric-owner \
 ( cd "$OUTDIR" && sha256sum "$(basename "$tarball")" > "$(basename "$tarball").sha256" )
 
 say "built $tarball"
-say "contents:"
+say "contents ($skill_count skills from $source_count sources):"
 tar -tzf "$tarball" | sed -n '1,40p' | sed 's/^/  /'
 printf '%s\n' "$tarball"

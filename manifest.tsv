@@ -5,12 +5,16 @@
 # entry is written into the release's bundle-metadata.txt, so a release built
 # from a moving branch is still auditable afterwards.
 #
-# Adding a skill = add a line. Removing one = delete it (its own repo keeps
-# serving installs; bk-skills only bundles).
+# External skill source = add a line. Native bk-skills skills live under
+# .agents/skills/ and are bundled by scripts/build-bundle.sh without a URL.
+# Removing an external source only stops bundling it; its repo remains installable.
 
 deck-skill		https://github.com/brucekomike/deck-skill.git		main
 mw-skills			https://github.com/brucekomike/mw-skills.git		main
 mission-kickoff-skill	https://github.com/brucekomike/mission-kickoff-skill.git	main
+push-skill	https://github.com/brucekomike/push-skill.git	main
+repo-sanitize-skill	https://github.com/brucekomike/repo-sanitize-skill.git	main
+workspace-clean-skill	https://github.com/brucekomike/workspace-clean-skill.git	main
 
 # collective-skill was excluded from v1 as untested. It is re-added after an end-to-end
 # exercise on 2026-12-02: list/create/read/search/append, then a lock-aware write against a

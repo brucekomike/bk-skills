@@ -55,9 +55,10 @@ jobs:
           root="unpack/$(ls unpack)"
           [ -d "$root" ] || { echo "unexpected bundle layout: no $root/"; exit 1; }
 
-          for f in skill-config/loader.sh skill-config/loader.sha256 bundle-metadata.txt; do
+          for f in install.sh skill-config/loader.sh skill-config/loader.sha256 bundle-metadata.txt; do
             test -f "$root/$f" || { echo "bundle is missing $f"; exit 1; }
           done
+          test -x "$root/install.sh" || { echo "bundle install.sh is not executable"; exit 1; }
           ( cd "$root" && sha256sum -c skill-config/loader.sha256 )
 
           n=0
@@ -68,6 +69,16 @@ jobs:
             n=$((n+1))
           done < manifest.tsv
           [ "$n" -gt 0 ] || { echo "manifest selected nothing"; exit 1; }
+          # Native skills live in the bk-skills repo rather than manifest.tsv.
+          for d in .agents/skills/*/; do
+            [ -d "$d" ] || continue
+            name="$(basename "$d")"
+            test -f "$root/skills/$name/SKILL.md" || {
+              echo "bundle is missing native skill $name"; exit 1; }
+            awk -F'\t' -v want="$name" '$1=="skill" && $2==want {found=1} END{exit !found}' \
+              "$root/bundle-metadata.txt" || {
+              echo "metadata has no entry for native skill $name"; exit 1; }
+          done
           grep -qE '^commit	[0-9a-f]{40}$' "$root/bundle-metadata.txt" \
             || { echo "metadata has no resolved 40-char commit"; exit 1; }
           echo "verified $n manifest entries"
@@ -87,6 +98,20 @@ jobs:
           bash scripts/install-bundle.sh "dist/${{ steps.build.outputs.tarball }}"
           test -f "$HOME/.config/skill-config/loader.sh" || {
             echo "install-bundle did not place the loader"; exit 1; }
+          # Also prove the in-bundle install.sh works directly on a clean HOME,
+          # including --list and --only for manual/selective installs.
+          sand="$(mktemp -d)"
+          listed="$(HOME="$sand" bash unpack/*/install.sh --list)"
+          grep -q 'config-strap' <<<"$listed"
+          HOME="$sand" bash unpack/*/install.sh --only config-strap
+          test -f "$sand/.agents/skills/config-strap/SKILL.md"
+          test ! -e "$sand/.agents/skills/deck"
+          HOME="$sand" bash unpack/*/install.sh >/dev/null
+          test -f "$sand/.config/skill-config/loader.sh"
+          test -f "$sand/.agents/skills/deck/SKILL.md"
+          test -L "$sand/.claude/skills/deck"
+          test -L "$sand/.qwen/skills/deck"
+          rm -rf "$sand"
           # Re-running must be a no-op rather than a corruption.
           bash scripts/install-bundle.sh "dist/${{ steps.build.outputs.tarball }}" >/dev/null
           test -f "$HOME/.config/skill-config/loader.sh"

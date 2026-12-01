@@ -1,28 +1,62 @@
+<!-- start elevator-pitch -->
 # bk-skills
+
+Portable Agent Skills, a shared workspace-config loader, and one checksum-verified bundle. Read
+the [skill docs](https://github.com/brucekomike/bk-skills#documentation) for install, configuration,
+and each skill's safety rules.
+<!-- end elevator-pitch -->
 
 Builds and ships **one bundle containing every agent skill**, plus the shared
 config loader that those skills depend on.
 
-This repo owns two things and nothing else:
+This repo owns the shared loader and bundle packaging, plus one native skill:
 
-1. `skill-config/loader.sh` — the single shared helper (canonical copy).
-2. The packaging: CI clones each skill from its own repo and assembles one
-   release artifact, so you can install or update the whole set at once.
+- `skill-config/loader.sh` — the single shared helper (canonical copy).
+- Packaging: CI clones external skills listed in `manifest.tsv` and assembles one release artifact.
+- `config-strap` — the native workspace-config setup skill under `.agents/skills/`.
 
-Each skill keeps its own repository and remains the source of truth for its
-code. `manifest.tsv` decides what gets bundled.
+External skills keep their own repositories and remain the source of truth for their code.
+`manifest.tsv` lists those sources; native skills under `.agents/skills/` are bundled from this
+repository commit.
 
 ## Install everything at once
 
+From an extracted release tarball (`tar -xzf bk-skills-latest.tar.gz`):
+
 ```bash
-bash scripts/install-bundle.sh dist/bk-skills-latest.tar.gz   # from a checkout
+bash bk-skills-latest/install.sh               # installs loader + all bundled skills
+bash bk-skills-latest/install.sh --list        # inspect skills without installing
+bash bk-skills-latest/install.sh --only deck   # install only selected skill(s) + loader
 ```
 
-or grab the newest published bundle:
+Or from a `bk-skills` checkout:
 
 ```bash
-gh release download --repo brucekomike/bk-skills --pattern '*.tar.gz'
-bash scripts/install-bundle.sh ./bk-skills-*.tar.gz
+bash scripts/install-bundle.sh --latest                         # download, verify, install
+bash scripts/install-bundle.sh dist/bk-skills-latest.tar.gz     # install a local build
+```
+
+## Documentation
+
+The Furo/Sphinx documentation lives in `docs/` and covers installation, shared workspace config,
+and the behavior and safety boundaries of each skill. Build it locally with:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r docs/requirements.txt
+make -C docs html SPHINXOPTS="-W --keep-going"
+```
+
+Open `docs/build/html/index.html` after a successful build.
+
+Or grab and unpack the newest published bundle manually:
+
+```bash
+gh release download --repo brucekomike/bk-skills --pattern '*.tar.gz' --pattern '*.tar.gz.sha256'
+sha256sum -c bk-skills-latest.tar.gz.sha256
+tar -xzf bk-skills-latest.tar.gz
+bash bk-skills-latest/install.sh
 ```
 
 That places skills in `~/.agents/skills/` (canonical), links them into
@@ -93,18 +127,22 @@ skill repo surfaces in CI rather than at someone's install.
 | deck-skill | [brucekomike/deck-skill](https://github.com/brucekomike/deck-skill) | bundled |
 | mw-skills | [brucekomike/mw-skills](https://github.com/brucekomike/mw-skills) | bundled |
 | mission-kickoff-skill | [brucekomike/mission-kickoff-skill](https://github.com/brucekomike/mission-kickoff-skill) | bundled |
-| collective-skill | [brucekomike/collective-skill](https://github.com/brucekomike/collective-skill) | **excluded from v1** — not fully tested |
-
-`collective-skill` stays installable from its own repo; it is simply not in the
-bundle until its Nextcloud Collectives surface has been exercised end to end.
+| push-skill | [brucekomike/push-skill](https://github.com/brucekomike/push-skill) | bundled |
+| repo-sanitize-skill | [brucekomike/repo-sanitize-skill](https://github.com/brucekomike/repo-sanitize-skill) | bundled |
+| workspace-clean-skill | [brucekomike/workspace-clean-skill](https://github.com/brucekomike/workspace-clean-skill) | bundled |
+| config-strap | in-tree `.agents/skills/config-strap` | native; auto-included by builder |
+| collective-skill | [brucekomike/collective-skill](https://github.com/brucekomike/collective-skill) | bundled |
 
 ## Layout
 
 ```
 manifest.tsv                     who gets bundled, and from what ref
 skill-config/loader.sh           the shared helper (canonical copy)
+.agents/skills/config-strap/     native workspace-config skill, included on the next bundle build
 scripts/build-bundle.sh          clones + assembles + checksums  (local == CI)
 scripts/install-bundle.sh        unpack, place, link, verify
+docs/                             Furo/Sphinx guide and skill reference
+.github/workflows/docs.yml       strict docs build on relevant pushes and PRs
 .github/workflows/bundle.yml     build on push/PR/nightly, re-upload on push to main
 ```
 

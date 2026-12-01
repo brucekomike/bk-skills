@@ -38,6 +38,7 @@ declare -gA SKILLCONF_BASENAME=(
   [COLLECTIVE]="collective-skill"
   [MW]="mw-skills"
   [MK]="mission-kickoff"
+  [PUSH]="push"
 )
 # slot -> variable suffix, in positional order. MK has no sites (its profile is
 # scalar MK_* variables), so it deliberately has no entry here and skillconf_apply

@@ -1,2 +1,7 @@
 dist/
 *.tar.gz
+/docs/build/
+**/.venv/
+**/__pycache__/
+.DS_Store
+._*
