@@ -6,10 +6,6 @@ dist/
 .DS_Store
 ._*
 
-# common baseline (vibe-station src/common/gitignore)
+# common baseline (vibe-station src/common/gitignore) — remaining entries
 **/build
 **/archives
-**/.venv
-**/__pycache__
-**/.DS_Store
-**/._*
