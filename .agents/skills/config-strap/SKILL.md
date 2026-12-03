@@ -14,7 +14,7 @@ not credentials, and never commits or pushes.
 
 - Use a root the user named.
 - If they say "this workspace", check the current path for an unambiguous workspace marker such as
-  `.config/.mission-kickoff.sh` or `.config/.push.sh`.
+  `.config/.mission-kickoff.sh` or `.config/.git-policy.sh` (or legacy `.config/.push.sh`).
 - If there is no marker, or more than one plausible root, ask. Do not guess from `$HOME`, the Git
   root, or the nearest directory named `Workspace`.
 
@@ -34,7 +34,7 @@ For each installed/configurable skill, explain the proposed file:
 | Collectives | `.config/.collective-skill.sh` | maps selected `NC_<SITE>` arrays to `COLLECTIVE_<SITE>`; only if Collective is installed |
 | MediaWiki | `.config/.mw-skills.sh` | separate `MW_<SITE>` BotPassword profiles, not Nextcloud credentials |
 | mission-kickoff | `.config/.mission-kickoff.sh` | docs/goals/todo paths must come from the user or verified workspace docs |
-| push | `.config/.push.sh` | **file existence turns the push signal on**; create only when explicitly selected |
+| git-policy | `.config/.git-policy.sh` | **file existence turns the policy on**; `COMMIT_MODE`, `MERGE_MODE`, `PUSH_MODE` (default `ask`), `SANITIZE_MODE` |
 
 ## 3. Ask for the exact setup
 
@@ -87,14 +87,14 @@ secret source), with a separate site array such as:
 MW_OSS=("https://wiki.example/w/" "Bot@BotPassword" "<MediaWiki-BotPassword>" "nil")
 ```
 
-### Mission and push preferences
+### Git policy preferences
 
-- `MK_MERGE="ask"` is the safe default; `auto` allows verified finished feature branches to merge.
-  This does not authorize a push.
-- Do not create `.config/.push.sh` by default. Its **existence enables** the workspace push signal.
-  If the user explicitly chooses it, set `PUSH_MODE="ask"` by default; `auto` must be a separate
-  explicit choice.
-- Keep `MK_MERGE` and `PUSH_MODE` separate. Never infer one from the other.
+- Do not create `.config/.git-policy.sh` by default. Its **existence enables** the workspace git policy.
+- `PUSH_MODE="ask"` is the default and must stay `ask` unless the user explicitly chooses `auto`.
+- `COMMIT_MODE="ask"` and `MERGE_MODE="ask"` are the safe defaults; `auto` may be set independently.
+- `SANITIZE_MODE="auto"` runs `repo-sanitize` scans before commit/push; list full-private repos in
+  `SANITIZE_SKIP_REPOS` to exempt them.
+- Keep `COMMIT_MODE`, `MERGE_MODE`, `PUSH_MODE`, and `SANITIZE_MODE` independent. Never infer one from another.
 - Do not fill mission paths, goals, boards, or forge settings by guessing. Ask or use verified
   project documentation.
 
@@ -106,7 +106,7 @@ MW_OSS=("https://wiki.example/w/" "Bot@BotPassword" "<MediaWiki-BotPassword>" "n
   `.config/` to `.gitignore`; do this only as part of the approved plan. If `.gitignore` exists,
   append only the missing rule and preserve its other contents.
 - Validate syntax with `bash -n` without sourcing/printing credential values. Check file modes and
-  show `collective.sh sites`, `deck.sh sites`, `merge.sh policy`, or `push.sh status` only when
+  show `collective.sh sites`, `deck.sh sites`, `merge.sh policy`, or `policy.sh status` only when
   those checks are relevant and the user approves the validation plan. These checks should not
   make network calls; stop if a chosen command would.
 - Finish with the files created/left unchanged, their modes, and any user-filled placeholders still
@@ -119,5 +119,5 @@ MW_OSS=("https://wiki.example/w/" "Bot@BotPassword" "<MediaWiki-BotPassword>" "n
 - No real secrets in chat, output, commits, or this skill's files.
 - No API calls, server login, commits, pushes, merges, or changes to skills outside the selected
   workspace setup.
-- A `.push.sh` signal, `MK_MERGE`, and credentials files are different things; never create one as
+- A `.git-policy.sh` file and credentials files are different things; never create one as
   an accidental side effect of another.

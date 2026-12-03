@@ -38,6 +38,7 @@ declare -gA SKILLCONF_BASENAME=(
   [COLLECTIVE]="collective-skill"
   [MW]="mw-skills"
   [MK]="mission-kickoff"
+  [GIT_POLICY]="git-policy"
   [PUSH]="push"
 )
 # slot -> variable suffix, in positional order. MK has no sites (its profile is
