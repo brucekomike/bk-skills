@@ -16,6 +16,7 @@ push-skill	https://github.com/brucekomike/push-skill.git	main
 repo-sanitize-skill	https://github.com/brucekomike/repo-sanitize-skill.git	main
 workspace-clean-skill	https://github.com/brucekomike/workspace-clean-skill.git	main
 memory-offload-skill	https://github.com/brucekomike/memory-offload-skill.git	main
+workspace-qa-skill	https://github.com/brucekomike/workspace-qa-skill.git	main
 
 # collective-skill was excluded from v1 as untested. It is re-added after an end-to-end
 # exercise on 2026-12-02: list/create/read/search/append, then a lock-aware write against a
