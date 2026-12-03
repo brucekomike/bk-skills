@@ -9,3 +9,9 @@ dist/
 # common baseline (vibe-station src/common/gitignore) — remaining entries
 **/build
 **/archives
+
+# common baseline (vibe-station git-parameters)
+**/.venv
+**/__pycache__
+**/.DS_Store
+**/._*
