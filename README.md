@@ -130,7 +130,10 @@ skill repo surfaces in CI rather than at someone's install.
 | git-policy-skill | [brucekomike/git-policy-skill](https://github.com/brucekomike/git-policy-skill) | bundled |
 | repo-sanitize-skill | [brucekomike/repo-sanitize-skill](https://github.com/brucekomike/repo-sanitize-skill) | bundled |
 | workspace-clean-skill | [brucekomike/workspace-clean-skill](https://github.com/brucekomike/workspace-clean-skill) | bundled |
+| memory-offload-skill | [brucekomike/memory-offload-skill](https://github.com/brucekomike/memory-offload-skill) | bundled |
+| workspace-qa-skill | [brucekomike/workspace-qa-skill](https://github.com/brucekomike/workspace-qa-skill) | bundled |
 | config-strap | in-tree `.agents/skills/config-strap` | native; auto-included by builder |
+| spec-init | in-tree `.agents/skills/spec-init` | native; auto-included by builder |
 | collective-skill | [brucekomike/collective-skill](https://github.com/brucekomike/collective-skill) | bundled |
 
 ## Layout

@@ -105,13 +105,17 @@ while IFS=$'\t' read -r name url ref; do
   done
   [ "$found" -gt 0 ] || { echo "build-bundle: $name declares no skill under .agents/skills" >&2; exit 1; }
 
+  _skill_names=()
+  for _sd in "$src"/*/; do
+    [ -d "$_sd" ] && _skill_names+=("$(basename "$_sd")")
+  done
   {
     printf 'skill\t%s\n' "$name"
     printf 'url\t%s\n' "$url"
     printf 'ref\t%s\n' "$ref"
     printf 'commit\t%s\n' "$sha"
     printf 'subject\t%s\n' "$subject"
-    printf 'skills\t%s\n' "$(find "$src" -mindepth 1 -maxdepth 1 -type d -printf '%f ' )"
+    printf 'skills\t%s\n' "${_skill_names[*]}"
     printf '\n'
   } >>"$TREE/bundle-metadata.txt"
   source_count=$((source_count+1))
@@ -148,10 +152,21 @@ fi
 
 [ "$source_count" -gt 0 ] || { echo "build-bundle: no external or native skills selected" >&2; exit 1; }
 
+sha256_write() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" > "$2"
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" > "$2"
+  else
+    echo "build-bundle: neither sha256sum nor shasum found" >&2
+    return 1
+  fi
+}
+
 # The shared helper the skills require. Ship it beside them, plus its checksum:
 # install.sh only checks for existence, so a truncated file must be catchable.
 cp -p "$LOADER" "$TREE/skill-config/loader.sh"
-( cd "$TREE" && sha256sum skill-config/loader.sh > skill-config/loader.sha256 )
+( cd "$TREE" && sha256_write skill-config/loader.sh skill-config/loader.sha256 )
 # Ship the installer inside the bundle root so users who download and unpack
 # the tarball manually can run `bash bk-skills-latest/install.sh` directly.
 install -m 755 "$INSTALLER" "$TREE/install.sh"
@@ -170,12 +185,21 @@ tarball="$OUTDIR/bk-skills-$VERSION.tar.gz"
 # Metadata is also copied OUTSIDE the tarball so CI and users can check what a
 # release actually contains without extracting it first.
 cp "$TREE/bundle-metadata.txt" "$OUTDIR/bundle-metadata.txt"
-# Deterministic ordering + no owner/mtime noise, so re-running the same input
-# gives the same bytes and a mismatch can only mean a real change.
-tar --sort=name --owner=0 --group=0 --numeric-owner \
-    --mtime="$(git -C "$ROOT" log -1 --format=%cI 2>/dev/null || echo '1970-01-01 00:00:00Z')" \
-    -czf "$tarball" -C "$STAGE" "bk-skills-$VERSION"
-( cd "$OUTDIR" && sha256sum "$(basename "$tarball")" > "$(basename "$tarball").sha256" )
+# Deterministic ordering + no owner/mtime noise when GNU tar is available, so
+# re-running the same input gives the same bytes and a mismatch can only mean
+# a real change; fall back to standard tar (e.g., BSD tar on macOS).
+if command -v gtar >/dev/null 2>&1; then
+  gtar --sort=name --owner=0 --group=0 --numeric-owner \
+      --mtime="$(git -C "$ROOT" log -1 --format=%cI 2>/dev/null || echo '1970-01-01 00:00:00Z')" \
+      -czf "$tarball" -C "$STAGE" "bk-skills-$VERSION"
+elif tar --version 2>/dev/null | grep -q 'GNU tar'; then
+  tar --sort=name --owner=0 --group=0 --numeric-owner \
+      --mtime="$(git -C "$ROOT" log -1 --format=%cI 2>/dev/null || echo '1970-01-01 00:00:00Z')" \
+      -czf "$tarball" -C "$STAGE" "bk-skills-$VERSION"
+else
+  tar -czf "$tarball" -C "$STAGE" "bk-skills-$VERSION"
+fi
+( cd "$OUTDIR" && sha256_write "$(basename "$tarball")" "$(basename "$tarball").sha256" )
 
 say "built $tarball"
 say "contents ($skill_count skills from $source_count sources):"
