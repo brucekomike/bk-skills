@@ -52,6 +52,20 @@ mkdir -p "$TREE/skills" "$TREE/skill-config"
 
 say() { printf 'build-bundle: %s\n' "$*"; }
 
+# `install` and GNU find/tar extensions are not guaranteed on every host that
+# runs Git Bash or a minimal shell; keep the portable fallbacks explicit.
+install_file() { # install_file <mode> <src> <dst>
+  local mode="$1" src="$2" dst="$3"
+  mkdir -p "$(dirname "$dst")"
+  if command -v install >/dev/null 2>&1; then
+    install -m "$mode" "$src" "$dst"
+  else
+    cp "$src" "$dst"
+    chmod "$mode" "$dst" 2>/dev/null || true
+  fi
+}
+
+
 # proxy.sh is this machine's per-command proxy prefix (see AGENTS.md); GitHub
 # clones fail here without it. GitHub-hosted runners have no proxy.sh, so the
 # same script works in both places by falling back to a direct call.
@@ -169,7 +183,7 @@ cp -p "$LOADER" "$TREE/skill-config/loader.sh"
 ( cd "$TREE" && sha256_write skill-config/loader.sh skill-config/loader.sha256 )
 # Ship the installer inside the bundle root so users who download and unpack
 # the tarball manually can run `bash bk-skills-latest/install.sh` directly.
-install -m 755 "$INSTALLER" "$TREE/install.sh"
+install_file 755 "$INSTALLER" "$TREE/install.sh"
 
 {
   printf 'bundle\tbk-skills-%s\n' "$VERSION"
@@ -187,7 +201,7 @@ tarball="$OUTDIR/bk-skills-$VERSION.tar.gz"
 cp "$TREE/bundle-metadata.txt" "$OUTDIR/bundle-metadata.txt"
 # Deterministic ordering + no owner/mtime noise when GNU tar is available, so
 # re-running the same input gives the same bytes and a mismatch can only mean
-# a real change; fall back to standard tar (e.g., BSD tar on macOS).
+# a real change; fall back to standard tar (Windows bsdtar, BSD tar on macOS).
 if command -v gtar >/dev/null 2>&1; then
   gtar --sort=name --owner=0 --group=0 --numeric-owner \
       --mtime="$(git -C "$ROOT" log -1 --format=%cI 2>/dev/null || echo '1970-01-01 00:00:00Z')" \

@@ -1,7 +1,7 @@
 ---
 name: config-strap
 description: Set up or review Agent Skill profiles for one workspace. Identify the workspace root, choose the skill configs to create, share Nextcloud credentials through .config/.credentials.sh, validate config safely, and preserve existing settings. Use when the user asks to configure a workspace, set up skill config, connect Deck/Collective/MediaWiki, initialize mission-kickoff or enable the workspace push signal.
-compatibility: Requires Bash 4+ and the bk-skills shared loader. Writes only the explicitly approved workspace config files and, if approved, a .gitignore entry. No API or network calls.
+compatibility: Requires Bash 4+ (Git Bash on Windows) and the bk-skills shared loader. Writes only the explicitly approved workspace config files and, if approved, a .gitignore entry. No API or network calls.
 ---
 
 # Workspace config setup

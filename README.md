@@ -36,14 +36,30 @@ bash scripts/install-bundle.sh --latest                         # download, veri
 bash scripts/install-bundle.sh dist/bk-skills-latest.tar.gz     # install a local build
 ```
 
+### Windows
+
+Run the shell commands from **Git Bash** (the MSYS2 bash that ships with Git for
+Windows), not `cmd.exe` or PowerShell. Notes for this environment:
+
+- Use `python` (or `py -3`) if `python3` is missing or points at the Microsoft
+  Store alias stub; the `kore-deck` wrapper probes working interpreters itself.
+- `ln -s` may be unavailable or silently copy without Developer Mode. The
+  installer detects this and falls back to copying the skill into
+  `~/.claude/skills/` and `~/.qwen/skills/`, and says how many compatibility
+  entries were copied. Update via the canonical `~/.agents/skills/<name>` copy.
+- Activate a venv with `.venv\Scripts\activate` instead of
+  `source .venv/bin/activate`.
+- CRLF line endings in a Windows-authored `.sha256` sidecar are tolerated; the
+  installer normalizes them before verification.
+
 ## Documentation
 
 The Furo/Sphinx documentation lives in `docs/` and covers installation, shared workspace config,
 and the behavior and safety boundaries of each skill. Build it locally with:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+# Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
 pip install -r docs/requirements.txt
 make -C docs html SPHINXOPTS="-W --keep-going"
 ```

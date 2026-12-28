@@ -55,14 +55,77 @@ say() { printf 'install-bundle: %s\n' "$*"; }
 fetch() { if command -v proxy.sh >/dev/null 2>&1; then proxy.sh "$@"; else "$@"; fi; }
 
 check_sha256() {
+  # A .sha256 file that was written on Windows may carry CRLF line endings;
+  # sha256sum then looks for a filename ending in a literal CR and fails.
+  # Verify against a normalized temp copy so Windows-authored bundles work.
+  local file="$1" tmp rc
+  tmp="$(mktemp)"
+  tr -d '\r' < "$file" > "$tmp"
   if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum -c "$1"
+    if sha256sum -c "$tmp"; then rc=0; else rc=1; fi
   elif command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 -c "$1"
+    if shasum -a 256 -c "$tmp"; then rc=0; else rc=1; fi
+  elif command -v python >/dev/null 2>&1; then
+    if python - "$tmp" <<'PY'
+import hashlib, sys
+ok = True
+for line in open(sys.argv[1], encoding="utf-8"):
+    line = line.strip()
+    if not line:
+        continue
+    digest, name = line.split(None, 1)
+    name = name.lstrip("*")
+    actual = hashlib.sha256(open(name, "rb").read()).hexdigest()
+    if actual != digest.lower():
+        print(f"{name}: FAILED")
+        ok = False
+    else:
+        print(f"{name}: OK")
+sys.exit(0 if ok else 1)
+PY
+    then rc=0; else rc=1; fi
   else
-    echo "install-bundle: neither sha256sum nor shasum found" >&2
+    rm -f "$tmp"
+    echo "install-bundle: neither sha256sum, shasum nor python found" >&2
     return 1
   fi
+  rm -f "$tmp"
+  return "$rc"
+}
+
+# `install` exists in Git Bash/MSYS, but fall back to cp+chmod on a minimal Windows
+# shell so a missing coreutils utility does not abort the install.
+install_file() { # install_file <mode> <src> <dst>
+  local mode="$1" src="$2" dst="$3"
+  mkdir -p "$(dirname "$dst")"
+  if command -v install >/dev/null 2>&1; then
+    install -m "$mode" "$src" "$dst"
+  else
+    cp "$src" "$dst"
+    chmod "$mode" "$dst" 2>/dev/null || true
+  fi
+}
+
+# Symlinks are not always available on Windows: Git Bash/MSYS without native
+# symlink support makes `ln -s` silently copy, and plain Windows lacks ln. Try a
+# real symlink, then fall back to an explicit directory copy. Returns 0 for a
+# symlink and 1 for a copy. Always clears the old target first without following
+# a symlink into the source tree.
+link_or_copy() { # link_or_copy <src-dir> <dst-path>
+  local src="$1" dst="$2"
+  if [ -L "$dst" ]; then
+    rm -f "$dst"
+  elif [ -e "$dst" ]; then
+    rm -rf "$dst"
+  fi
+  if ln -s "$src" "$dst" 2>/dev/null && [ -L "$dst" ]; then
+    return 0
+  fi
+  if [ -e "$dst" ]; then
+    rm -rf "$dst"
+  fi
+  cp -R "$src" "$dst"
+  return 1
 }
 
 TMP="$(mktemp -d)"
@@ -165,11 +228,11 @@ if [ -f "$tree/skill-config/loader.sh" ]; then
     else
       cp -p "$LOADER_DEST" "$LOADER_DEST.bak-$(date +%Y%m%d-%H%M%S)"
       say "kept the previous loader as $LOADER_DEST.bak-*"
-      install -m 644 "$tree/skill-config/loader.sh" "$LOADER_DEST"
+      install_file 644 "$tree/skill-config/loader.sh" "$LOADER_DEST"
       say "updated loader"
     fi
   else
-    install -m 644 "$tree/skill-config/loader.sh" "$LOADER_DEST"
+    install_file 644 "$tree/skill-config/loader.sh" "$LOADER_DEST"
     say "installed loader -> $LOADER_DEST"
   fi
 else
@@ -179,6 +242,7 @@ fi
 
 # --- skills ------------------------------------------------------------------
 mkdir -p "$DEST"
+copied_links=0
 for name in "${SELECTED[@]}"; do
   skill="$tree/skills/$name"
   # Copy directory contents into an explicit destination directory so GNU and
@@ -189,11 +253,15 @@ for name in "${SELECTED[@]}"; do
   chmod 755 "$DEST/$name/scripts/"*.sh "$DEST/$name/scripts/"*.py 2>/dev/null || true
   for lr in "${LINK_ROOTS[@]}"; do
     mkdir -p "$lr"
-    rm -rf "${lr:?}/$name"
-    ln -s "$DEST/$name" "$lr/$name"
+    if ! link_or_copy "$DEST/$name" "$lr/$name"; then
+      copied_links=$((copied_links+1))
+    fi
   done
   say "installed $name"
 done
+if [ "$copied_links" -gt 0 ]; then
+  say "NOTE: $copied_links compatibility link(s) were copied instead of symlinked (no symlink support on this host); update via the canonical ~/.agents/skills copy."
+fi
 
 echo
 echo "=== verify ==="

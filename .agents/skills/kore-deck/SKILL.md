@@ -36,13 +36,17 @@ The JSON format (`{ "version": 1, "boards": [...] }`) matches `kore/src/KanbanMa
 
 ## Running the CLI
 
-Via Python directly (cross-platform, recommended on Windows):
+Via Python directly (cross-platform, recommended on Windows — use `python` if
+`python3` is only the Microsoft Store alias stub):
 
 ```bash
 python3 ~/.agents/skills/kore-deck/scripts/kore_deck.py <command> [args...]
+# or on Windows:
+python ~/.agents/skills/kore-deck/scripts/kore_deck.py <command> [args...]
 ```
 
-Or via the POSIX shell wrapper:
+Or via the wrapper (Git Bash / cmd.exe), which probes for a working interpreter
+(`python3`, `python`, then `py -3`):
 
 ```bash
 ~/.agents/skills/kore-deck/scripts/kore-deck.sh <command> [args...]
