@@ -18,8 +18,8 @@
 #
 # Profile format, one array per site — positional, so nothing is retyped:
 #
-#   DECK_OSSMEDIA=("https://cloud.ossmedia.cn" "brucekomike" "<app-password>")
-#   DECK_TJAICC=("https://x" "brucekomike" "<app-password>" "http://127.0.0.1:7897")
+#   DECK_MAIN=("https://cloud.example" "<username>" "<app-password>")
+#   DECK_ALT=("https://nextcloud.example" "<username>" "<app-password>" "http://127.0.0.1:7897")
 #
 # Slots: 0 url · 1 username · 2 secret · 3 proxy (optional).
 #   `nil` or an absent slot means OFF / not set, for every slot but url.

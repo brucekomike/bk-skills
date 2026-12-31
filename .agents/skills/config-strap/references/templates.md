@@ -9,7 +9,7 @@ Nextcloud app profiles can share one site secret.
 File: `<workspace-root>/.config/.credentials.sh` (mode 600)
 
 ```bash
-NC_OSS=("https://cloud.example" "<username>" "<Nextcloud-app-password>" "nil")
+NC_MAIN=("https://cloud.example" "<username>" "<Nextcloud-app-password>" "nil")
 # Optional separate site:
 # NC_HOME=("https://nextcloud.example" "<username>" "<app-password>" "nil")
 ```
@@ -24,8 +24,8 @@ File: `<workspace-root>/.config/.collective-skill.sh` (mode 600)
 
 ```bash
 source "$(dirname "${BASH_SOURCE[0]}")/.credentials.sh"
-COLLECTIVE_OSS=("${NC_OSS[@]}")
-COLLECTIVE_SITE=oss
+COLLECTIVE_MAIN=("${NC_MAIN[@]}")
+COLLECTIVE_SITE=main
 ```
 
 Collective is included in the bk-skills bundle. A workspace config can be prepared when the skill is
@@ -37,8 +37,8 @@ File: `<workspace-root>/.config/.deck-skill.sh` (mode 600)
 
 ```bash
 source "$(dirname "${BASH_SOURCE[0]}")/.credentials.sh"
-DECK_OSS=("${NC_OSS[@]}")
-DECK_SITE=oss
+DECK_MAIN=("${NC_MAIN[@]}")
+DECK_SITE=main
 ```
 
 ## MediaWiki profile (separate service and secret)
@@ -46,8 +46,8 @@ DECK_SITE=oss
 File: `<workspace-root>/.config/.mw-skills.sh` (mode 600)
 
 ```bash
-MW_OSS=("https://wiki.example/w/" "<Bot@BotPassword>" "<MediaWiki-BotPassword>" "nil")
-MW_SITE=oss
+MW_MAIN=("https://wiki.example/w/" "<Bot@BotPassword>" "<MediaWiki-BotPassword>" "nil")
+MW_SITE=main
 ```
 
 Do not use the Nextcloud app password for MediaWiki. The `MW_` profile is for a MediaWiki URL and

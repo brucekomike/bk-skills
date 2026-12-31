@@ -90,8 +90,8 @@ once they are rewired) source `~/.config/skill-config/loader.sh`. It owns:
 - turning one array per site into the scalar variables the scripts read:
 
 ```bash
-DECK_OSSMEDIA=("https://cloud.ossmedia.cn" "brucekomike" "<app-password>")
-DECK_TJAICC=("https://…" "brucekomike" "<app-password>" "http://127.0.0.1:7897")
+DECK_MAIN=("https://cloud.example" "<username>" "<app-password>")
+DECK_ALT=("https://nextcloud.example" "<username>" "<app-password>" "http://127.0.0.1:7897")
 #   slot 0 url · 1 username · 2 secret · 3 proxy (optional)
 ```
 

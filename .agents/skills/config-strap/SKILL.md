@@ -52,25 +52,25 @@ each app profile makes a Bash array copy with its own prefix:
 
 ```bash
 # .config/.credentials.sh (mode 600; values are placeholders until user-filled)
-NC_OSS=("https://cloud.example" "<username>" "<Nextcloud-app-password>" "nil")
+NC_MAIN=("https://cloud.example" "<username>" "<Nextcloud-app-password>" "nil")
 ```
 
 ```bash
 # .config/.deck-skill.sh
 source "$(dirname "${BASH_SOURCE[0]}")/.credentials.sh"
-DECK_OSS=("${NC_OSS[@]}")
-DECK_SITE=oss
+DECK_MAIN=("${NC_MAIN[@]}")
+DECK_SITE=main
 ```
 
 ```bash
 # .config/.collective-skill.sh (only if Collective is installed)
 source "$(dirname "${BASH_SOURCE[0]}")/.credentials.sh"
-COLLECTIVE_OSS=("${NC_OSS[@]}")
-COLLECTIVE_SITE=oss
+COLLECTIVE_MAIN=("${NC_MAIN[@]}")
+COLLECTIVE_SITE=main
 ```
 
-Use the **array copy** form, not scalar assignment like `DECK_OSS=$NC_OSS`; Bash arrays need
-`("${NC_OSS[@]}")`. A shared Nextcloud app password must have the access both apps need. Collective
+Use the **array copy** form, not scalar assignment like `DECK_MAIN=$NC_MAIN`; Bash arrays need
+`("${NC_MAIN[@]}")`. A shared Nextcloud app password must have the access both apps need. Collective
 reads/writes page files over WebDAV and therefore needs Files access. Separate app passwords reduce
 the impact and scope of revocation; explain this tradeoff and let the user choose.
 
@@ -79,12 +79,12 @@ in the bk-skills bundle when its manifest source resolves successfully.
 
 ### MediaWiki is a separate service
 
-Do not map `NC_OSS` to `MW_OSS`. `MW` is MediaWiki, not a Nextcloud app; it needs the wiki URL and,
+Do not map `NC_MAIN` to `MW_MAIN`. `MW` is MediaWiki, not a Nextcloud app; it needs the wiki URL and,
 for editing, a MediaWiki BotPassword. Keep its credentials in `.config/.mw-skills.sh` (or its own
 secret source), with a separate site array such as:
 
 ```bash
-MW_OSS=("https://wiki.example/w/" "Bot@BotPassword" "<MediaWiki-BotPassword>" "nil")
+MW_MAIN=("https://wiki.example/w/" "Bot@BotPassword" "<MediaWiki-BotPassword>" "nil")
 ```
 
 ### Git policy preferences

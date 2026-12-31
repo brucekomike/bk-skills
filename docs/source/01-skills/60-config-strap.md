@@ -7,12 +7,12 @@ secrets, asks which profiles to set up, and writes only the exact files the user
 ## Shared Nextcloud credentials
 
 The suggested common file is `<workspace-root>/.config/.credentials.sh` with mode `600`. It can hold
-one Nextcloud array, for example `NC_OSS=(url username app-password proxy-or-nil)`. Deck and
-Collective app profiles source that file and copy the array to `DECK_OSS` or `COLLECTIVE_OSS`, so
+one Nextcloud array, for example `NC_MAIN=(url username app-password proxy-or-nil)`. Deck and
+Collective app profiles source that file and copy the array to `DECK_MAIN` or `COLLECTIVE_MAIN`, so
 the secret is stored once. Collective also needs Files access because page bodies are transported
 through WebDAV.
 
-MediaWiki is a separate service: `MW_OSS` must use its wiki URL and BotPassword, not the Nextcloud
+MediaWiki is a separate service: `MW_MAIN` must use its wiki URL and BotPassword, not the Nextcloud
 array. `MK_MERGE` and the push skill's `.push.sh` preference are also independent; the latter's
 file existence enables the push signal, so config-strap does not create it unless the user chooses.
 
