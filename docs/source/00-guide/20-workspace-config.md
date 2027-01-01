@@ -14,16 +14,17 @@ For `skillconf_find PREFIX`, first match wins:
 4. legacy `~/.config/<skill-name>/config.sh`.
 
 The file at `<root>/.config/` carries its own workspace root; it is not repeated inside the file.
-For `mission-kickoff`, the marker is `.config/.mission-kickoff.sh`; for the push skill it is
-`.config/.push.sh`. The push skill intentionally treats only its workspace marker (or explicit
-`PUSH_CONFIG`) as a signal; legacy fallbacks do not turn pushing on.
+For `mission-kickoff`, the marker is `.config/.mission-kickoff.sh`; for `git-policy` it is
+`.config/.git-policy.sh` (with legacy fallback to `.config/.push.sh`). `git-policy` intentionally
+treats only its workspace marker (or explicit `GIT_POLICY_CONFIG` / `PUSH_CONFIG`) as a signal;
+legacy fallbacks do not turn the policy on.
 
 ## skill profiles
 
 | skill | workspace config | setting / values |
 | --- | --- | --- |
-| `mission-kickoff` | `.config/.mission-kickoff.sh` | `MK_*`, including `MK_MERGE="ask"` or `"auto"` |
-| `push` | `.config/.push.sh` | file existence is the signal; `PUSH_MODE="ask"` or `"auto"` |
+| `mission-kickoff` | `.config/.mission-kickoff.sh` | `MK_*`, including legacy `MK_MERGE="ask"` or `"auto"` |
+| `git-policy` | `.config/.git-policy.sh` | file existence is the signal; `COMMIT_MODE`, `MERGE_MODE`, `PUSH_MODE` (default `ask`), `SANITIZE_MODE` |
 | `deck` | `.config/.deck-skill.sh` | `DECK_<SITE>=(url user app-password [proxy])` |
 | MediaWiki skills | `.config/.mw-skills.sh` | `MW_<SITE>=(url user bot-password [proxy])` |
 | `workspace-clean` | no profile; workspace root is passed to the read-only scanner | actions are always asked for in that run |

@@ -38,9 +38,15 @@ For each installed/configurable skill, explain the proposed file:
 
 ## 3. Ask for the exact setup
 
-Before writing, show a plan listing each filename, selected site aliases, values that will remain
-placeholders, proposed permissions, and any `.gitignore` edit. Ask the user to approve that exact
-plan. The user may select several profiles, or just the shared credentials file and one app.
+Before writing, show a plan that **defaults to creating every missing config file** in the table
+above (leaving any existing file untouched). List each filename to be created, which existing files
+will be preserved, selected site aliases, values that will remain placeholders, proposed
+permissions (`600`), and any `.gitignore` edit. Ask the user to approve that exact plan (they may
+remove any file they do not want created).
+
+For `.config/.git-policy.sh`, include it in the default plan whenever it is missing, using safe
+defaults (`COMMIT_MODE="ask"`, `MERGE_MODE="ask"`, `PUSH_MODE="ask"`, `SANITIZE_MODE="auto"`), and
+call out explicitly that its existence turns the git policy on in `ask` mode.
 
 Never ask the user to paste an app password, token, or BotPassword into chat. Put placeholders in
 the local template and ask the user to fill them in with their local editor or secret manager.
@@ -89,7 +95,8 @@ MW_MAIN=("https://wiki.example/w/" "Bot@BotPassword" "<MediaWiki-BotPassword>" "
 
 ### Git policy preferences
 
-- Do not create `.config/.git-policy.sh` by default. Its **existence enables** the workspace git policy.
+- Include `.config/.git-policy.sh` in the default setup plan whenever it does not already exist
+  (its **existence enables** the workspace git policy, so call this out in the plan).
 - `PUSH_MODE="ask"` is the default and must stay `ask` unless the user explicitly chooses `auto`.
 - `COMMIT_MODE="ask"` and `MERGE_MODE="ask"` are the safe defaults; `auto` may be set independently.
 - `SANITIZE_MODE="auto"` runs `repo-sanitize` scans before commit/push; list full-private repos in

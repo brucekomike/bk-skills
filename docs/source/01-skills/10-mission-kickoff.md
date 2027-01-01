@@ -30,8 +30,9 @@ it when verifying which revision is installed.
 
 ## separate from push
 
-`MK_MERGE` and the push skill's `.config/.push.sh` are independent. `MK_MERGE="auto"` does not
-authorize a push. After a merge, check the push skill's own policy and approval before pushing.
+`MK_MERGE` and `git-policy`'s `.config/.git-policy.sh` (legacy `.config/.push.sh`) are independent.
+`MERGE_MODE="auto"` (`MK_MERGE="auto"`) does not authorize a push. After a merge, check
+`git-policy`'s own policy (`policy.sh decide push`) and approval before pushing.
 
 See the [mission-kickoff source README](https://github.com/brucekomike/mission-kickoff-skill) and
 [shared config](../00-guide/20-workspace-config.md).

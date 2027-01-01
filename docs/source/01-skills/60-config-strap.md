@@ -13,8 +13,10 @@ the secret is stored once. Collective also needs Files access because page bodie
 through WebDAV.
 
 MediaWiki is a separate service: `MW_MAIN` must use its wiki URL and BotPassword, not the Nextcloud
-array. `MK_MERGE` and the push skill's `.push.sh` preference are also independent; the latter's
-file existence enables the push signal, so config-strap does not create it unless the user chooses.
+array. `MK_MERGE` and `git-policy`'s `.config/.git-policy.sh` (legacy `.push.sh`) preference are also
+independent. When setting up a workspace, `config-strap` proposes creating every missing config
+file with safe defaults (including `.config/.git-policy.sh` with `ask` modes for commit/merge/push,
+calling out that its existence enables the policy) and preserves any existing file untouched.
 
 The skill never asks for secrets in chat, overwrites an existing config without approval, or makes
 live API requests. It leaves placeholders for the user to fill locally, uses mode `600`, and

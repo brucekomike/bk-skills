@@ -53,10 +53,12 @@ MW_SITE=main
 Do not use the Nextcloud app password for MediaWiki. The `MW_` profile is for a MediaWiki URL and
 BotPassword; only the MediaWiki edit skill needs it.
 
-## Mission kickoff and push (optional)
+## Mission kickoff and git-policy
 
 - Build `.config/.mission-kickoff.sh` from the source repo's `config.sh.example`, filling only paths
   the owner supplied or verified. Keep `MK_MERGE="ask"` unless they explicitly choose `auto`.
-- `.config/.push.sh` is a **signal file**: its existence enables the push skill. Create it only if
-  the owner explicitly requests this. Default `PUSH_MODE="ask"`; `auto` needs a distinct choice.
-- Never couple `MK_MERGE` and `PUSH_MODE`.
+- When `.config/.git-policy.sh` (legacy `.config/.push.sh`) does not exist, include it in the
+  setup plan with safe defaults (`COMMIT_MODE="ask"`, `MERGE_MODE="ask"`, `PUSH_MODE="ask"`,
+  `SANITIZE_MODE="auto"`). Note explicitly that creating the file enables the `git-policy` skill;
+  any `auto` mode needs an explicit choice from the owner.
+- Never couple `COMMIT_MODE`, `MERGE_MODE` (`MK_MERGE`), `PUSH_MODE`, and `SANITIZE_MODE`.
